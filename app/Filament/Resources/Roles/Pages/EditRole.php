@@ -16,4 +16,13 @@ class EditRole extends EditRecord
             DeleteAction::make(),
         ];
     }
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        if (@$data['code'] === 'admin') {
+            unset($data['code'], $data['name']);
+        }
+
+        return $data;
+    }
 }
