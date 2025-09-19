@@ -34,10 +34,8 @@ class RolesTable
                     ->toggledHiddenByDefault(),
             ])
             ->recordActions([
-                EditAction::make()
-                    ->hidden(fn(Role $role) => $role->code === 'admin'),
-                DeleteAction::make()
-                    ->hidden(fn(Role $role) => $role->code === 'admin'),
+                EditAction::make(),
+                DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
