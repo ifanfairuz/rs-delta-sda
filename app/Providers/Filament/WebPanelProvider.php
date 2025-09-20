@@ -28,6 +28,7 @@ class WebPanelProvider extends PanelProvider
             ->id('web')
             ->path('')
             ->login()
+            ->globalSearch(false)
             ->colors([
                 'primary' => Color::Amber,
             ])
