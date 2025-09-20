@@ -37,16 +37,6 @@ class UserForm
                     ->multiple()
                     ->relationship(titleAttribute: 'name', modifyQueryUsing: fn($query) => $query->select('roles.id', 'name'))
                     ->preload(),
-                Section::make('Hak Akses')
-                    ->description('Atur hak akses khusus untuk pengguna ini. (Hak Akses ini tidak berpengaruh ke role, Hak Akses dari role yang dipilih tetap akan selalu diaplikasikan).')
-                    ->collapsible()
-                    ->columns(1)
-                    ->columnSpanFull()
-                    ->components([
-                        CheckboxList::make('permissions')
-                            ->hiddenLabel()
-                            ->options(array_combine(config('permissions'), config('permissions')))
-                    ]),
             ]);
     }
 }
