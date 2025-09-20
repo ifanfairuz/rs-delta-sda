@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Patient;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -26,6 +27,10 @@ class DatabaseSeeder extends Seeder
                 'email' => $role->code . '@rsdeltasurya.com',
                 'password' => Hash::make('password'),
             ]))
+            ->create();
+
+        Patient::factory()
+            ->count(3)
             ->create();
     }
 }
