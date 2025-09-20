@@ -22,7 +22,7 @@ class PatientFactory extends Factory
             'birthday' => $this->faker->date(),
             'marital_status' => $this->faker->randomElement(['S', 'M', 'D']),
             'address' => $this->faker->address(),
-            'phone' => $this->faker->phoneNumber(),
+            'phone' => preg_replace('/\D/', '', $this->faker->phoneNumber()),
         ];
     }
 }
