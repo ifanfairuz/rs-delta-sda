@@ -27,7 +27,7 @@ class UsersRelationManager extends RelationManager
                 AttachAction::make()
                     ->label("Tambahkan user sebagai {$this->ownerRecord->name}")
                     ->modalHeading("Tambahkan user sebagai {$this->ownerRecord->name}")
-                    ->modalDescription("Cari nama atau email user yang ingin ditambahkan. Anda bila memilih lebih dari satu user.")
+                    ->modalDescription("Cari user yang ingin ditambahkan berdasarkan nama atau email. bisa lebih dari satu user.")
                     ->modalSubmitActionLabel('Terapkan')
                     ->recordSelectSearchColumns(['email', 'name'])
                     ->recordTitle(fn($record) => "{$record->name} - {$record->email}")
