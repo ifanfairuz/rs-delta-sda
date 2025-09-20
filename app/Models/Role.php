@@ -18,6 +18,16 @@ class Role extends Model
         'code',
         'name',
         'description',
+        'permissions',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'permissions' => 'array',
     ];
 
     /**

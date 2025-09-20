@@ -23,6 +23,10 @@ class EditUser extends EditRecord
             unset($data['password'], $data['password_confirmation']);
         }
 
+        // if (!auth()->user()->isAdmin()) {
+        //     unset($data['permissions']);
+        // }
+
         return $data;
     }
 }
