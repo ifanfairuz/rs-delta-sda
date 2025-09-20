@@ -3,12 +3,10 @@
 namespace App\Filament\Resources\Roles\RelationManagers;
 
 use App\Filament\Resources\Users\UserResource;
-use App\Models\Role;
 use Filament\Actions\AttachAction;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DetachAction;
 use Filament\Actions\DetachBulkAction;
-use Filament\Actions\DissociateAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Table;
 
@@ -31,6 +29,7 @@ class UsersRelationManager extends RelationManager
                     ->modalSubmitActionLabel('Terapkan')
                     ->recordSelectSearchColumns(['email', 'name'])
                     ->recordTitle(fn($record) => "{$record->name} - {$record->email}")
+                    ->recordSelectOptionsQuery(fn($query) => $query->select(['users.id', 'users.name', 'users.email']))
                     ->multiple()
                     ->attachAnother(false)
                     ->successNotificationTitle("Berhasil menambahkan user sebagai {$this->ownerRecord->name}")
