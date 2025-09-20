@@ -33,6 +33,10 @@ class PatientsTable
                     ->color(fn($record) => match ($record->gender) {
                         'M' => Color::Blue,
                         'F' => Color::Rose,
+                    })
+                    ->formatStateUsing(fn($record) => match ($record->gender) {
+                        'M' => 'Laki-laki',
+                        'F' => 'Perempuan',
                     }),
                 TextColumn::make('birthday')
                     ->label('Tanggal lahir')
@@ -43,7 +47,12 @@ class PatientsTable
                     ->label('Status keluarga')
                     ->searchable()
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->formatStateUsing(fn($record) => match ($record->marital_status) {
+                        'S' => 'Belum Kawin',
+                        'M' => 'Kawin',
+                        'D' => 'Duda/Janda',
+                    }),
                 TextColumn::make('address')
                     ->label('Alamat')
                     ->sortable()
