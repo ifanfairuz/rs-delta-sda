@@ -105,6 +105,10 @@ class CheckupForm
                                 'AB' => 'AB',
                                 'O' => 'O',
                             ]),
+                        TextInput::make('temperature')
+                            ->label('Suhu Tubuh')
+                            ->rules('numeric')
+                            ->suffix('°C'),
                         TextInput::make('systole')
                             ->label('Sistol')
                             ->rules('numeric')
@@ -117,10 +121,6 @@ class CheckupForm
                             ->label('Heart Pulse')
                             ->rules('numeric')
                             ->suffix('bpm'),
-                        TextInput::make('temperature')
-                            ->label('Suhu Tubuh')
-                            ->rules('numeric')
-                            ->suffix('°C'),
                         TextInput::make('respiratory_rate')
                             ->label('Tingkat Respiratoris')
                             ->rules('numeric')
