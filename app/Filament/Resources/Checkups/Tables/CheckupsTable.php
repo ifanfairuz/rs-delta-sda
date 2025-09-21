@@ -8,8 +8,10 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -23,8 +25,25 @@ class CheckupsTable
                     ->label('ID')
                     ->sortable()
                     ->searchable(),
+                TextColumn::make('patient.name')
+                    ->label('Nama')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('patient.gender')
+                    ->label('Jenis Kelamin')
+                    ->badge()
+                    ->color(fn($record) => match ($record->gender) {
+                        'M' => Color::Blue,
+                        'F' => Color::Rose,
+                    })
+                    ->formatStateUsing(fn($record) => match ($record->gender) {
+                        'M' => 'Laki-laki',
+                        'F' => 'Perempuan',
+                    })
+                    ->sortable()
+                    ->searchable(),
                 TextColumn::make('date')
-                    ->label('Tanggal Pemeriksaan')
+                    ->label('Tgl Pemeriksaan')
                     ->date('d/m/Y H:i')
                     ->sortable()
                     ->searchable(),
@@ -32,31 +51,28 @@ class CheckupsTable
                     ->label('Dokter')
                     ->sortable()
                     ->searchable(),
-                TextColumn::make('patient.name')
-                    ->label('Pasien')
-                    ->sortable()
-                    ->searchable(),
             ])
             ->filters([
                 Filter::make('date')
-                    ->label('Tanggal Pemeriksaan')
+                    ->label('Tgl Pemeriksaan')
+                    ->columns(2)
                     ->schema([
                         DatePicker::make('date_from')
-                            ->label('Tanggal Pemeriksaan Mulai'),
+                            ->label('Tgl Pemeriksaan Mulai'),
                         DatePicker::make('date_until')
-                            ->label('Tanggal Pemeriksaan Akhir'),
+                            ->label('Tgl Pemeriksaan Akhir'),
                     ])
-                    ->query(function (Builder $query, array $data): Builder {
+                    ->query(function (Builder $query, array $data) {
                         return $query
                             ->when(
                                 $data['date_from'],
-                                fn(Builder $query, $date): Builder => $query->whereDate('date', '>=', $date),
+                                fn(Builder $query, $date) => $query->whereDate('date', '>=', $date),
                             )
                             ->when(
                                 $data['date_until'],
-                                fn(Builder $query, $date): Builder => $query->whereDate('date', '<=', $date),
+                                fn(Builder $query, $date) => $query->whereDate('date', '<=', $date),
                             );
-                    })
+                    }),
             ])
             ->recordActions([
                 ViewAction::make(),
