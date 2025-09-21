@@ -20,6 +20,7 @@ class CheckupForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(3)
             ->components([
                 Select::make('patient_id')
                     ->label('Pasien')
@@ -35,8 +36,8 @@ class CheckupForm
                     ->getOptionLabelFromRecordUsing(fn(Patient $record) => "{$record->name} | " . ($record->gender == 'M' ? 'L' : 'P') . " - {$record->age()} Thn - {$record->uid}")
                     ->searchable(['name', 'uid', 'address'])
                     ->searchPrompt('Cari pasien berdasarkan uid, nama, atau alamat')
+                    ->columnSpan(2)
                     ->createOptionForm(fn(Schema $schema) => PatientForm::configure($schema))
-                    ->columnSpanFull()
                     ->live()
                     ->afterStateUpdated(function (Get $get, Set $set) {
                         if (empty($get('blood')) && !empty($get('patient_id'))) {
@@ -49,7 +50,6 @@ class CheckupForm
                     ->label('Tanggal pemeriksaan')
                     ->rules('required|date|before_or_equal:now')
                     ->required()
-                    ->columnSpanFull()
                     ->default(fn() => now()->setSecond(0)->format('Y-m-d H:i:s')),
                 Section::make('Dokumen Pemeriksaan')
                     ->columnSpanFull()
