@@ -23,6 +23,7 @@ class Patient extends Model
         'marital_status',
         'address',
         'phone',
+        'blood',
     ];
 
     /**
@@ -35,5 +36,10 @@ class Patient extends Model
         static::creating(function ($model) {
             $model->uid = Str::ulid();
         });
+    }
+
+    public function age(): int
+    {
+        return now()->diffInYears($this->birthday, true);
     }
 }

@@ -46,8 +46,17 @@ class PatientForm
                 DatePicker::make('birthday')
                     ->label('Tanggal lahir')
                     ->rules('required|date|before_or_equal:today')
-                    ->required()
-                    ->columnSpan(2),
+                    ->required(),
+                Select::make('blood')
+                    ->label('Golongan Darah')
+                    ->placeholder('Pilih Golongan Darah')
+                    ->rules('string|max:2|in:A,B,AB,O')
+                    ->options([
+                        'A' => 'A',
+                        'B' => 'B',
+                        'AB' => 'AB',
+                        'O' => 'O',
+                    ]),
                 TextInput::make('phone')
                     ->label('Telepon')
                     ->type('tel')

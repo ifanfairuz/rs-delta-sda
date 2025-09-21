@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('marital_status', 1);
             $table->string('address', 500);
             $table->string('phone')->nullable();
+            $table->string('blood', 2)->nullable();
             $table->timestamps();
         });
     }
