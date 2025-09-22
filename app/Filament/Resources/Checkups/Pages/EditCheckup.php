@@ -53,6 +53,7 @@ class EditCheckup extends EditRecord
             if (@$recipe['id']) {
                 $id = $recipe['id'];
                 unset($recipe['id']);
+                unset($recipe['dosage_info']);
                 $this->record->medicines()->where('recipe_details.id', $id)->update($recipe);
                 $ids[] = $id;
             } else {
