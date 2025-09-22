@@ -106,7 +106,13 @@ class CheckupsTable
                     ->hidden(fn(Checkup $record) => Gate::denies('process-recipe', [$record->recipe]))
                     ->icon(Heroicon::CheckCircle)
                     ->color(Color::Green)
-                    ->url(fn(Checkup $record) => route('filament.web.resources.checkups.process', $record->id))
+                    ->url(fn(Checkup $record) => route('filament.web.resources.checkups.process', $record->id)),
+                Action::make('print')
+                    ->label('Cetak')
+                    ->hidden(fn(Checkup $record) => Gate::denies('print-recipe', [$record->recipe]))
+                    ->icon(Heroicon::Printer)
+                    ->color(Color::Gray)
+                    ->url(fn(Checkup $record) => route('checkups.print', $record->id), true)
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -18,6 +18,7 @@ class RecipeDetail extends Model
         'medicine_id',
         'medicine_name',
         'medicine_price',
+        'qty',
         'dosage',
         'frequency',
         'duration',

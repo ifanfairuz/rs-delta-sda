@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('recipes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('checkup_id')->unique()->constrained('checkups')->onDelete('cascade');
+            $table->foreignUuid('checkup_id')->unique()->constrained('checkups')->onDelete('cascade');
             $table->foreignId('apoteker_id')->nullable()->index()->constrained('users')->onDelete('cascade');
             $table->string('status', 50)->default(Recipe::NOT_PROCESSED);
             $table->timestamps();
@@ -26,6 +26,7 @@ return new class extends Migration
             $table->uuid('medicine_id');
             $table->string('medicine_name');
             $table->integer('medicine_price');
+            $table->integer('qty');
             $table->string('dosage');
             $table->json('frequency')->default('[]');
             $table->string('duration');

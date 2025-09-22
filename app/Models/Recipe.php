@@ -45,4 +45,14 @@ class Recipe extends Model
     {
         return $this->hasMany(RecipeDetail::class);
     }
+
+    /**
+     * Total price of the recipe.
+     */
+    public function totalPrice(): int
+    {
+        return $this->details->reduce(function ($carry, RecipeDetail $detail) {
+            return $carry + $detail->medicine_price * $detail->qty;
+        }, 0);
+    }
 }

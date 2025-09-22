@@ -27,5 +27,9 @@ class AppServiceProvider extends ServiceProvider
             return $user->roles->first(fn(Role $role) => in_array('recipes:process', $role->permissions)) !== null &&
                 $recipe->status == Recipe::NOT_PROCESSED;
         });
+        Gate::define('print-recipe', function (User $user, Recipe $recipe) {
+            return $user->roles->first(fn(Role $role) => in_array('recipes:process', $role->permissions)) !== null &&
+                $recipe->status == Recipe::PROCESSED;
+        });
     }
 }

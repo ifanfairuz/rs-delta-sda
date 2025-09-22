@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('checkups', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
             $table->foreignId('doctor_id')->index()->constrained('users')->onDelete('set null');
             $table->foreignId('patient_id')->index()->constrained('patients')->onDelete('cascade');
             $table->dateTime('date')->index();
@@ -31,7 +31,7 @@ return new class extends Migration
 
         Schema::create('doc_checkups', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('checkup_id')->index()->constrained('checkups')->onDelete('cascade');
+            $table->foreignUuid('checkup_id')->index()->constrained('checkups')->onDelete('cascade');
             $table->string('name');
             $table->string('file');
             $table->timestamps();

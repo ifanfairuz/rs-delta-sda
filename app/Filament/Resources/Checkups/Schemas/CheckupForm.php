@@ -43,7 +43,7 @@ class CheckupForm
                     ->searchPrompt('Cari pasien berdasarkan uid, nama, atau alamat')
                     ->columnSpan(2)
                     ->createOptionForm(fn(Schema $schema) => PatientForm::configure($schema))
-                    ->live()
+                    ->live(debounce: 500)
                     ->afterStateUpdated(function (Get $get, Set $set) {
                         if (empty($get('blood')) && !empty($get('patient_id'))) {
                             $set('blood', Patient::find($get('patient_id'))->blood);
@@ -158,7 +158,7 @@ class CheckupForm
                                         $medicine['id'] => $medicine['name'],
                                     ])->toArray())
                                     ->searchable()
-                                    ->live()
+                                    ->live(debounce: 500)
                                     ->afterStateUpdated(function (Set $set, Select $component) {
                                         $set('medicine_name', $component->getOptionLabel());
                                     }),
@@ -167,13 +167,19 @@ class CheckupForm
                                     ->rules('required|string|max:255')
                                     ->required()
                                     ->hidden(true),
+                                TextInput::make('qty')
+                                    ->label('Jumlah Obat')
+                                    ->rules('required|numeric')
+                                    ->required()
+                                    ->numeric()
+                                    ->default(1),
                                 TextInput::make('dosage')
-                                    ->label('Dosis')
+                                    ->label('Dosis Konsumsi')
                                     ->placeholder('1 Tablet')
                                     ->rules('required|string|max:255')
                                     ->required()
                                     ->default('1 Tablet')
-                                    ->live()
+                                    ->live(debounce: 500)
                                     ->afterStateUpdated(function (Set $set, Get $get) {
                                         $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
                                     }),
@@ -190,7 +196,7 @@ class CheckupForm
                                                 'A' => 'Sesudah Makan',
                                                 'B' => 'Sebelum Makan',
                                             ])
-                                            ->live()
+                                            ->live(debounce: 500)
                                             ->afterStateUpdated(function (Set $set, Get $get) {
                                                 $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
                                             }),
@@ -204,21 +210,21 @@ class CheckupForm
                                                 'Malam' => 'Malam',
                                             ])
                                             ->default(['Pagi', 'Siang', 'Malam'])
-                                            ->live()
+                                            ->live(debounce: 500)
                                             ->afterStateUpdated(function (Set $set, Get $get) {
                                                 $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
                                             }),
                                     ]),
                                 Fieldset::make('Frekuensi')
                                     ->columns(2)
-                                    ->columnSpan(2)
                                     ->schema([
                                         TextInput::make('duration')
                                             ->label('Durasi')
                                             ->rules('required|numeric')
                                             ->required()
                                             ->default(1)
-                                            ->live()
+                                            ->numeric()
+                                            ->live(debounce: 500)
                                             ->afterStateUpdated(function (Set $set, Get $get) {
                                                 $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
                                             }),
@@ -234,7 +240,7 @@ class CheckupForm
                                                 'Y' => 'Tahun',
                                             ])
                                             ->default('D')
-                                            ->live()
+                                            ->live(debounce: 500)
                                             ->afterStateUpdated(function (Set $set, Get $get) {
                                                 $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
                                             }),

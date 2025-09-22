@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Checkups\Schemas;
 
+use App\Models\Checkup;
 use App\Models\DocCheckup;
 use App\Models\Recipe;
 use App\Models\RecipeDetail;
@@ -58,6 +59,7 @@ class CheckupInfolist
                 Section::make('Dokumen Pemeriksaan')
                     ->columnSpanFull()
                     ->columns(1)
+                    ->hidden(fn(Checkup $record) => $record->docs->count() === 0)
                     ->components([
                         RepeatableEntry::make('docs')
                             ->hiddenLabel()
@@ -140,10 +142,12 @@ class CheckupInfolist
                                 TextEntry::make('medicine_name')
                                     ->label('Obat'),
                                 TextEntry::make('dosage')
-                                    ->label('Dosis')
+                                    ->label('Dosis Konsumsi')
                                     ->formatStateUsing(fn(RecipeDetail $record) => $record->dosageInfo()),
+                                TextEntry::make('qty')
+                                    ->label('Jumlah Obat'),
                                 TextEntry::make('medicine_price')
-                                    ->label('Harga')
+                                    ->label('Harga Satuan')
                                     ->money('IDR', locale: 'id', decimalPlaces: 0),
                                 TextEntry::make('instructions')
                                     ->label('Instruksi Khusus')

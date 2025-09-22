@@ -57,7 +57,6 @@ class ProcessCheckup extends Page
                         'apoteker_id' => auth()->user()->id,
                         'status' => Recipe::PROCESSED,
                     ]);
-
                     Notification::make()
                         ->body('Proses berhasil')
                         ->iconColor(Color::Green)
