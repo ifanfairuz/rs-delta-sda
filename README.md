@@ -16,6 +16,14 @@ composer install
 
 project ini menggunakan database postgresql, untuk mengkonfigurasi database, edit file `.env` dan ubah `DB_CONNECTION` ke `pgsql`.
 
+### Data Seeding
+
+Setelah database sudah dibuat, jalankan perintah berikut untuk mengimpor data.
+
+```bash
+php artisan migrate --seed
+```
+
 ### DeltaSurya API
 
 setting environment variable berikut pada `.env` file.
@@ -34,3 +42,11 @@ setting environment variable berikut pada `.env` file.
 ```bash
 composer dev
 ```
+
+## User Testing
+
+| Username                  | Password | Role       |
+| ------------------------- | -------- | ---------- |
+| admin@rsdeltasurya.com    | password | `admin`    |
+| dokter@rsdeltasurya.com   | password | `dokter`   |
+| apoteker@rsdeltasurya.com | password | `apoteker` |
