@@ -75,4 +75,12 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->roles->firstWhere('code', 'admin') !== null;
     }
+
+    /**
+     * Determine if the user has permission.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        return $this->roles->first(fn(Role $role) => in_array($permission, $role->permissions)) !== null;
+    }
 }
