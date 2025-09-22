@@ -60,8 +60,11 @@ class ProcessCheckup extends Page
 
                     Notification::make()
                         ->body('Proses berhasil')
+                        ->iconColor(Color::Green)
                         ->icon(Heroicon::CheckCircle)
                         ->send();
+
+                    redirect()->route('filament.web.resources.checkups.view', $this->record->id);
                 } catch (\Exception $e) {
                     Notification::make()
                         ->body('Proses gagal')
