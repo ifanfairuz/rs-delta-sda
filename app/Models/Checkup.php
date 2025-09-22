@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Checkup extends Model
 {
@@ -51,5 +53,23 @@ class Checkup extends Model
     public function docs(): HasMany
     {
         return $this->hasMany(DocCheckup::class);
+    }
+
+    /**
+     * Checkup recipes.
+     */
+    public function recipe(): HasOne
+    {
+        return $this->hasOne(Recipe::class)->withDefault([
+            'status' => Recipe::NOT_PROCESSED,
+        ]);
+    }
+
+    /**
+     * Checkup medicines.
+     */
+    public function medicines(): HasManyThrough
+    {
+        return $this->hasManyThrough(RecipeDetail::class, Recipe::class, 'checkup_id', 'recipe_id');
     }
 }

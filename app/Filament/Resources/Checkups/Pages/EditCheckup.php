@@ -19,6 +19,12 @@ class EditCheckup extends EditRecord
         ];
     }
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['recipes'] = $this->record->recipe->details;
+        return $data;
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         if (isset($data['date'])) {
@@ -30,8 +36,26 @@ class EditCheckup extends EditRecord
 
     protected function afterSave(): void
     {
-        $this->record->patient->blood = $this->data['blood'];
-        $this->record->patient->save();
+        if (@$this->data['blood']) {
+            $this->record->patient->update([
+                'blood' => $this->data['blood'],
+            ]);
+        }
+
+        $creates = [];
+        $ids = [];
+        foreach ($this->data['recipes'] as $recipe) {
+            if (@$recipe['id']) {
+                $id = $recipe['id'];
+                unset($recipe['id']);
+                $this->record->medicines()->where('recipe_details.id', $id)->update($recipe);
+                $ids[] = $id;
+            } else {
+                $creates[] = $recipe;
+            }
+        }
+        $this->record->medicines()->whereNotIn('recipe_details.id', $ids)->delete();
+        $this->record->recipe->details()->createMany($creates);
 
         redirect()->route('filament.web.resources.checkups.view', $this->record->id);
     }

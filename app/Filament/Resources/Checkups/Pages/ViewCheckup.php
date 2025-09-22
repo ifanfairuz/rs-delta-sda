@@ -16,4 +16,10 @@ class ViewCheckup extends ViewRecord
             EditAction::make(),
         ];
     }
+
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['recipes'] = $this->record->recipe->details;
+        return $data;
+    }
 }

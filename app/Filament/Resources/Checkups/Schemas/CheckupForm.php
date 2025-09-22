@@ -2,14 +2,19 @@
 
 namespace App\Filament\Resources\Checkups\Schemas;
 
+use App\DeltaSuryaSdk\V1\DeltaSurya;
 use App\Filament\Resources\Patients\Schemas\PatientForm;
 use App\Models\Patient;
+use App\Models\RecipeDetail;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -133,6 +138,120 @@ class CheckupForm
                             ->label('Catatan')
                             ->rules('string|max:1000')
                             ->columnSpanFull(),
+                    ]),
+                Section::make('Resep Obat')
+                    ->columnSpanFull()
+                    ->columns(1)
+                    ->components([
+                        Repeater::make('recipes')
+                            ->hiddenLabel()
+                            ->addActionAlignment('left')
+                            ->addActionLabel('Tambah Resep')
+                            ->columns(4)
+                            ->schema([
+                                Select::make('medicine_id')
+                                    ->label('Obat')
+                                    ->rules('required')
+                                    ->required()
+                                    ->columnSpan(3)
+                                    ->options(DeltaSurya::medicineList()->mapWithKeys(fn($medicine) => [
+                                        $medicine['id'] => $medicine['name'],
+                                    ])->toArray())
+                                    ->searchable()
+                                    ->live()
+                                    ->afterStateUpdated(function (Set $set, Select $component) {
+                                        $set('medicine_name', $component->getOptionLabel());
+                                    }),
+                                TextInput::make('medicine_name')
+                                    ->label('Nama Obat')
+                                    ->rules('required|string|max:255')
+                                    ->required()
+                                    ->hidden(true),
+                                TextInput::make('dosage')
+                                    ->label('Dosis')
+                                    ->placeholder('1 Tablet')
+                                    ->rules('required|string|max:255')
+                                    ->required()
+                                    ->default('1 Tablet')
+                                    ->live()
+                                    ->afterStateUpdated(function (Set $set, Get $get) {
+                                        $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
+                                    }),
+                                Fieldset::make('Waktu')
+                                    ->columns(2)
+                                    ->columnSpan(2)
+                                    ->schema([
+                                        Select::make('eating')
+                                            ->hiddenLabel()
+                                            ->rules('required')
+                                            ->required()
+                                            ->default('A')
+                                            ->options([
+                                                'A' => 'Sesudah Makan',
+                                                'B' => 'Sebelum Makan',
+                                            ])
+                                            ->live()
+                                            ->afterStateUpdated(function (Set $set, Get $get) {
+                                                $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
+                                            }),
+                                        CheckboxList::make('frequency')
+                                            ->hiddenLabel()
+                                            ->rules('required|array|min:1')
+                                            ->required()
+                                            ->options([
+                                                'Pagi' => 'Pagi',
+                                                'Siang' => 'Siang',
+                                                'Malam' => 'Malam',
+                                            ])
+                                            ->default(['Pagi', 'Siang', 'Malam'])
+                                            ->live()
+                                            ->afterStateUpdated(function (Set $set, Get $get) {
+                                                $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
+                                            }),
+                                    ]),
+                                Fieldset::make('Frekuensi')
+                                    ->columns(2)
+                                    ->columnSpan(2)
+                                    ->schema([
+                                        TextInput::make('duration')
+                                            ->label('Durasi')
+                                            ->rules('required|numeric')
+                                            ->required()
+                                            ->default(1)
+                                            ->live()
+                                            ->afterStateUpdated(function (Set $set, Get $get) {
+                                                $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
+                                            }),
+                                        Select::make('duration_unit')
+                                            ->label('Unit')
+                                            ->rules('required')
+                                            ->required()
+                                            ->options([
+                                                'H' => 'Jam',
+                                                'D' => 'Hari',
+                                                'W' => 'Minggu',
+                                                'M' => 'Bulan',
+                                                'Y' => 'Tahun',
+                                            ])
+                                            ->default('D')
+                                            ->live()
+                                            ->afterStateUpdated(function (Set $set, Get $get) {
+                                                $set('dosage_info', RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating')));
+                                            }),
+                                    ]),
+                                TextInput::make('dosage_info')
+                                    ->label('Informasi Pemakaian')
+                                    ->columnSpanFull()
+                                    ->disabled()
+                                    ->extraAttributes(['style' => 'box-shadow: none;border: none;background: transparent;color: inherit;'])
+                                    ->default(function (Set $set, Get $get) {
+                                        return RecipeDetail::getDosageInfo($get('dosage'), $get('duration'), $get('duration_unit'), $get('frequency'), $get('eating'));
+                                    }),
+                                Textarea::make('instructions')
+                                    ->label('Instruksi Khusus')
+                                    ->rules('string|max:1000')
+                                    ->columnSpanFull(),
+                            ])
                     ]),
             ]);
     }

@@ -21,10 +21,13 @@ class CreateCheckup extends CreateRecord
         return $data;
     }
 
-    protected function afterSave(): void
+    protected function afterCreate(): void
     {
-        $this->record->patient->blood = $this->data['blood'];
-        $this->record->patient->save();
+        $this->record->patient->update([
+            'blood' => $this->data['blood'],
+        ]);
+        $this->record->recipe->save();
+        $this->record->recipe->details()->createMany($this->data['recipes']);
 
         redirect()->route('filament.web.resources.checkups.view', $this->record->id);
     }

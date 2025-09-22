@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Checkups\Tables;
 
+use App\Models\Recipe;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -11,7 +12,6 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -20,6 +20,11 @@ class CheckupsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('date', 'desc')
+            ->when(
+                auth()->user()->roles->firstWhere('code', 'dokter'),
+                fn(Table $table) => $table->modifyQueryUsing(fn($query) => $query->where('doctor_id', auth()->user()->id))
+            )
             ->columns([
                 TextColumn::make('id')
                     ->label('ID')
@@ -32,11 +37,11 @@ class CheckupsTable
                 TextColumn::make('patient.gender')
                     ->label('Jenis Kelamin')
                     ->badge()
-                    ->color(fn($record) => match ($record->gender) {
+                    ->color(fn($record) => match ($record->patient->gender) {
                         'M' => Color::Blue,
                         'F' => Color::Rose,
                     })
-                    ->formatStateUsing(fn($record) => match ($record->gender) {
+                    ->formatStateUsing(fn($record) => match ($record->patient->gender) {
                         'M' => 'Laki-laki',
                         'F' => 'Perempuan',
                     })
@@ -45,6 +50,21 @@ class CheckupsTable
                 TextColumn::make('date')
                     ->label('Tgl Pemeriksaan')
                     ->date('d/m/Y H:i')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('recipe.status')
+                    ->label('Status Obat')
+                    ->badge()
+                    ->color(fn($record) => match ($record->recipe->status) {
+                        Recipe::NOT_PROCESSED => Color::Red,
+                        Recipe::PROCESSED => Color::Amber,
+                        Recipe::COMPLETED => Color::Green,
+                    })
+                    ->formatStateUsing(fn($record) => match ($record->recipe->status) {
+                        Recipe::NOT_PROCESSED => 'Belum Diproses',
+                        Recipe::PROCESSED => 'Diproses',
+                        Recipe::COMPLETED => 'Sudah Diproses',
+                    })
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('doctor.name')

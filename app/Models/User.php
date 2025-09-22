@@ -73,6 +73,6 @@ class User extends Authenticatable implements FilamentUser
      */
     public function isAdmin(): bool
     {
-        return $this->roles->first(fn(Role $role) => $role->code === 'admin') !== null;
+        return $this->roles->firstWhere('code', 'admin') !== null;
     }
 }
