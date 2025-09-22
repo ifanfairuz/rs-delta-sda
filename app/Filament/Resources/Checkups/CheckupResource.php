@@ -11,6 +11,7 @@ use App\Filament\Resources\Checkups\Schemas\CheckupForm;
 use App\Filament\Resources\Checkups\Schemas\CheckupInfolist;
 use App\Filament\Resources\Checkups\Tables\CheckupsTable;
 use App\Models\Checkup;
+use App\Models\Recipe;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -29,6 +30,13 @@ class CheckupResource extends Resource
     protected static ?string $recordTitleAttribute = 'Pemeriksaan';
 
     protected static string|UnitEnum|null $navigationGroup = 'Pemeriksaan';
+
+    protected static ?string $navigationBadgeTooltip = 'Jumlah resep obat belum di proses';
+
+    public static function getNavigationBadge(): ?string
+    {
+        return Recipe::query()->where('status', Recipe::NOT_PROCESSED)->count();
+    }
 
     public static function form(Schema $schema): Schema
     {
