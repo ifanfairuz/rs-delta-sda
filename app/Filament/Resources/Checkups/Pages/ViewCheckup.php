@@ -20,9 +20,9 @@ class ViewCheckup extends ViewRecord
         return [
             EditAction::make(),
             Action::make('print')
-                ->label('Cetak')
+                ->label('Resi Obat (PDF)')
+                ->icon(Heroicon::OutlinedDocument)
                 ->hidden(fn(Checkup $record) => Gate::denies('print-recipe', [$record->recipe]))
-                ->icon(Heroicon::Printer)
                 ->color(Color::Gray)
                 ->url(fn(Checkup $record) => route('checkups.print', $record->id), true)
         ];
