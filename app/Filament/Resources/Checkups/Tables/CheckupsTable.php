@@ -2,18 +2,23 @@
 
 namespace App\Filament\Resources\Checkups\Tables;
 
+use App\Models\Checkup;
 use App\Models\Recipe;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Notifications\Notification;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 
 class CheckupsTable
 {
@@ -57,13 +62,11 @@ class CheckupsTable
                     ->badge()
                     ->color(fn($record) => match ($record->recipe->status) {
                         Recipe::NOT_PROCESSED => Color::Red,
-                        Recipe::PROCESSED => Color::Amber,
-                        Recipe::COMPLETED => Color::Green,
+                        Recipe::PROCESSED => Color::Green,
                     })
                     ->formatStateUsing(fn($record) => match ($record->recipe->status) {
                         Recipe::NOT_PROCESSED => 'Belum Diproses',
                         Recipe::PROCESSED => 'Diproses',
-                        Recipe::COMPLETED => 'Sudah Diproses',
                     })
                     ->sortable()
                     ->searchable(),
@@ -98,6 +101,12 @@ class CheckupsTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make(),
+                Action::make('process')
+                    ->label('Proses')
+                    ->hidden(fn(Checkup $record) => Gate::denies('process-recipe', [$record->recipe]))
+                    ->icon(Heroicon::CheckCircle)
+                    ->color(Color::Green)
+                    ->url(fn(Checkup $record) => route('filament.web.resources.checkups.process', $record->id))
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

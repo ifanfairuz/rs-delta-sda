@@ -46,7 +46,7 @@ class Medicine
         }
 
         $prices = $this->cache("medicine_price:{$medicineId}", fn() => $this->http->request()
-            ->get("/v1/medicines/{$medicineId}/price")
+            ->get("/v1/medicines/{$medicineId}/prices")
             ->json('prices'));
 
         foreach ($prices as $price) {

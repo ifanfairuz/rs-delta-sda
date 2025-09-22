@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Checkup;
+use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
@@ -49,7 +50,7 @@ class CheckupPolicy
      */
     public function update(User $user, Checkup $checkup): bool
     {
-        return $user->hasPermission('checkup:update') && (
+        return $user->hasPermission('checkup:update') && $checkup->recipe->status == Recipe::NOT_PROCESSED && (
             ($user->roles->firstWhere('code', 'dokter') !== null && $user->id === $checkup->doctor_id) ||
             ($user->roles->firstWhere('code', 'apoteker') !== null)
         );
@@ -60,7 +61,7 @@ class CheckupPolicy
      */
     public function delete(User $user, Checkup $checkup): bool
     {
-        return $user->hasPermission('checkup:delete') && (
+        return $user->hasPermission('checkup:delete') && $checkup->recipe->status == Recipe::NOT_PROCESSED && (
             ($user->roles->firstWhere('code', 'dokter') !== null && $user->id === $checkup->doctor_id) ||
             ($user->roles->firstWhere('code', 'apoteker') !== null)
         );

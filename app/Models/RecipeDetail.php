@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\DeltaSuryaSdk\V1\DeltaSurya;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -16,6 +17,7 @@ class RecipeDetail extends Model
         'recipe_id',
         'medicine_id',
         'medicine_name',
+        'medicine_price',
         'dosage',
         'frequency',
         'duration',
@@ -67,5 +69,13 @@ class RecipeDetail extends Model
     public function dosageInfo(): string
     {
         return self::getDosageInfo($this->dosage, $this->duration, $this->duration_unit, $this->frequency, $this->eating);
+    }
+
+    /**
+     * recipe price
+     */
+    public function getPrice(): int
+    {
+        return DeltaSurya::medicinePrice($this->medicine_id, $this->recipe->checkup->date);
     }
 }

@@ -46,7 +46,7 @@ class RecipePolicy
      */
     public function update(User $user, Recipe $recipe): bool
     {
-        return $user->hasPermission('recipes:update');
+        return $user->hasPermission('recipes:update') && $recipe->status == Recipe::NOT_PROCESSED;
     }
 
     /**
@@ -54,7 +54,7 @@ class RecipePolicy
      */
     public function delete(User $user, Recipe $recipe): bool
     {
-        return $user->hasPermission('recipes:delete');
+        return $user->hasPermission('recipes:delete') && $recipe->status == Recipe::NOT_PROCESSED;
     }
 
     /**

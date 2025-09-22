@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Checkups;
 use App\Filament\Resources\Checkups\Pages\CreateCheckup;
 use App\Filament\Resources\Checkups\Pages\EditCheckup;
 use App\Filament\Resources\Checkups\Pages\ListCheckups;
+use App\Filament\Resources\Checkups\Pages\ProcessCheckup;
 use App\Filament\Resources\Checkups\Pages\ViewCheckup;
 use App\Filament\Resources\Checkups\Schemas\CheckupForm;
 use App\Filament\Resources\Checkups\Schemas\CheckupInfolist;
@@ -58,6 +59,7 @@ class CheckupResource extends Resource
             'create' => CreateCheckup::route('/create'),
             'view' => ViewCheckup::route('/{record}'),
             'edit' => EditCheckup::route('/{record}/edit'),
+            'process' => ProcessCheckup::route('/{record}/process'),
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Checkups\Pages;
 
+use App\DeltaSuryaSdk\V1\DeltaSurya;
 use App\Filament\Resources\Checkups\CheckupResource;
 use App\Models\RecipeDetail;
 use Filament\Actions\DeleteAction;
@@ -54,10 +55,16 @@ class EditCheckup extends EditRecord
                 $id = $recipe['id'];
                 unset($recipe['id']);
                 unset($recipe['dosage_info']);
-                $this->record->medicines()->where('recipe_details.id', $id)->update($recipe);
+                $this->record->medicines()->where('recipe_details.id', $id)->update([
+                    ...$recipe,
+                    'medicine_price' => DeltaSurya::medicinePrice($recipe['medicine_id'], $this->record->date),
+                ]);
                 $ids[] = $id;
             } else {
-                $creates[] = $recipe;
+                $creates[] = [
+                    ...$recipe,
+                    'medicine_price' => DeltaSurya::medicinePrice($recipe['medicine_id'], $this->record->date),
+                ];
             }
         }
         $this->record->medicines()->whereNotIn('recipe_details.id', $ids)->delete();

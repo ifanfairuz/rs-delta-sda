@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Checkups\Pages;
 
+use App\DeltaSuryaSdk\V1\DeltaSurya;
 use App\Filament\Resources\Checkups\CheckupResource;
 use Filament\Resources\Pages\CreateRecord;
 
@@ -27,7 +28,10 @@ class CreateCheckup extends CreateRecord
             'blood' => $this->data['blood'],
         ]);
         $this->record->recipe->save();
-        $this->record->recipe->details()->createMany($this->data['recipes']);
+        $this->record->recipe->details()->createMany(array_map(fn(array $data) => [
+            ...$data,
+            'medicine_price' => DeltaSurya::medicinePrice($data['medicine_id'], $this->record->date),
+        ], $this->data['recipes']));
 
         redirect()->route('filament.web.resources.checkups.view', $this->record->id);
     }

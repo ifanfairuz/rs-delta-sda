@@ -25,6 +25,7 @@ return new class extends Migration
             $table->foreignId('recipe_id')->index()->constrained('recipes')->onDelete('cascade');
             $table->uuid('medicine_id');
             $table->string('medicine_name');
+            $table->integer('medicine_price');
             $table->string('dosage');
             $table->json('frequency')->default('[]');
             $table->string('duration');

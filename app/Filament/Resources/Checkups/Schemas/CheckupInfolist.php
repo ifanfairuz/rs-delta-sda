@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Checkups\Schemas;
 use App\Models\DocCheckup;
 use App\Models\Recipe;
 use App\Models\RecipeDetail;
-use Filament\Actions\Action;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -117,21 +116,20 @@ class CheckupInfolist
                 Section::make('Resep Obat')
                     ->columnSpanFull()
                     ->columns(2)
+                    ->hidden(fn() => auth()->user()->cannot('viewAny', Recipe::class))
                     ->components([
                         TextEntry::make('recipe.status')
                             ->label('Status')
                             ->badge()
                             ->color(fn($state) => match ($state) {
                                 Recipe::NOT_PROCESSED => Color::Red,
-                                Recipe::PROCESSED => Color::Amber,
-                                Recipe::COMPLETED => Color::Green,
+                                Recipe::PROCESSED => Color::Green,
                             })
                             ->formatStateUsing(fn($state) => match ($state) {
                                 Recipe::NOT_PROCESSED => 'Belum Diproses',
                                 Recipe::PROCESSED => 'Diproses',
-                                Recipe::COMPLETED => 'Sudah Diproses',
                             }),
-                        RepeatableEntry::make('recipe.apoteker.name')
+                        TextEntry::make('recipe.apoteker.name')
                             ->label('Apoteker')
                             ->hidden(fn($record) => empty($record->recipe->apoteker)),
                         RepeatableEntry::make('medicines')
@@ -144,6 +142,9 @@ class CheckupInfolist
                                 TextEntry::make('dosage')
                                     ->label('Dosis')
                                     ->formatStateUsing(fn(RecipeDetail $record) => $record->dosageInfo()),
+                                TextEntry::make('medicine_price')
+                                    ->label('Harga')
+                                    ->money('IDR', locale: 'id', decimalPlaces: 0),
                                 TextEntry::make('instructions')
                                     ->label('Instruksi Khusus')
                                     ->columnSpanFull()

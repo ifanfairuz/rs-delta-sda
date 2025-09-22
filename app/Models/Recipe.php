@@ -10,7 +10,6 @@ class Recipe extends Model
 {
     public const NOT_PROCESSED = 'NOT_PROCESSED';
     public const PROCESSED = 'PROCESSED';
-    public const COMPLETED = 'COMPLETED';
 
     /**
      * The attributes that are mass assignable.
