@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Checkups\Pages;
 
 use App\Filament\Resources\Checkups\CheckupResource;
+use App\Models\RecipeDetail;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
@@ -21,7 +22,11 @@ class EditCheckup extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['recipes'] = $this->record->recipe->details;
+        $data['recipes'] = $this->record->recipe->details->map(fn(RecipeDetail $detail) => [
+            ...$detail->toArray(),
+            'dosage_info' => $detail->dosageInfo(),
+        ])->toArray();
+
         return $data;
     }
 
